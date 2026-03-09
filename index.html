@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labour Tracker — Site Daily Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f0f0f;--paper:#f5f0e8;--rust:#c0441a;--rust-dim:#e856201a;
+  --gold:#c89820;--sage:#3a6b4a;--sage-dim:#3a6b4a1a;--steel:#2c3e50;
+  --mist:#e2dbd0;--white:#fdfaf5;--danger:#b91c1c;--admin:#7c3aed;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+
+/* ── LOGIN ── */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink);position:relative;overflow:hidden}
+#login-screen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(192,68,26,.04) 40px,rgba(192,68,26,.04) 41px)}
+.login-box{background:var(--white);border-radius:12px;padding:2.5rem 2.5rem 2rem;width:100%;max-width:380px;position:relative;box-shadow:0 32px 80px rgba(0,0,0,.5);border-top:5px solid var(--rust);animation:rise .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;color:var(--ink);margin-bottom:.25rem}
+.login-logo span{color:var(--rust)}
+.login-sub{font-size:.78rem;color:#999;margin-bottom:2rem}
+.login-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#777;display:block;margin-bottom:.3rem}
+.login-input{width:100%;padding:.65rem .9rem;border:1.5px solid var(--mist);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.92rem;background:var(--paper);color:var(--ink);outline:none;transition:border .15s;margin-bottom:1rem}
+.login-input:focus{border-color:var(--rust);background:#fff}
+.login-btn{width:100%;padding:.75rem;background:var(--rust);color:#fff;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .15s;text-transform:uppercase}
+.login-btn:hover{background:#a83916}
+.login-error{background:#fee2e2;border:1px solid #fca5a5;color:var(--danger);padding:.6rem .9rem;border-radius:5px;font-size:.8rem;margin-bottom:1rem;display:none}
+.login-error.show{display:block}
+.login-badge{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--mist);font-size:.72rem;color:#bbb;text-align:center}
+
+/* ── APP SHELL ── */
+#app-screen{display:none}
+header{background:var(--ink);color:var(--paper);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200;border-bottom:3px solid var(--rust)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px}
+.logo span{color:var(--rust)}
+.user-pill{display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:.3rem .9rem .3rem .5rem}
+.u-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.85rem;color:#fff}
+.u-name{font-size:.8rem;font-weight:600;color:var(--paper)}
+.u-role{font-size:.68rem;color:#aaa;font-family:'DM Mono',monospace}
+.hdr-r{display:flex;gap:.6rem;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:700;padding:.4rem 1rem;border-radius:4px;border:none;cursor:pointer;letter-spacing:.5px;text-transform:uppercase;transition:all .15s}
+.btn-ghost{background:transparent;border:1.5px solid rgba(245,240,232,.3);color:var(--paper)}
+.btn-ghost:hover{border-color:var(--paper);background:rgba(255,255,255,.08)}
+.btn-rust{background:var(--rust);color:#fff}.btn-rust:hover{background:#a83916}
+.btn-sage{background:var(--sage);color:#fff}.btn-sage:hover{background:#2e5438}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:#a87d18}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#991b1b}
+.btn-admin{background:var(--admin);color:#fff}.btn-admin:hover{background:#6d28d9}
+.btn-muted{background:transparent;border:1.5px solid var(--mist);color:#777}.btn-muted:hover{border-color:#aaa;color:var(--ink)}
+.btn-sm{padding:.28rem .7rem;font-size:.68rem}
+
+/* ── TABS ── */
+.tabs{background:var(--ink);padding:0 1.5rem;display:flex;overflow-x:auto;border-bottom:1px solid #1a1a1a}
+.tabs::-webkit-scrollbar{height:3px}.tabs::-webkit-scrollbar-thumb{background:var(--rust)}
+.tab{font-family:'DM Mono',monospace;font-size:.68rem;padding:.62rem 1.1rem;color:#666;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .15s;text-transform:uppercase;letter-spacing:.5px}
+.tab:hover{color:var(--paper)}.tab.active{color:var(--rust);border-bottom-color:var(--rust)}
+
+/* ── SITE BANNER ── */
+.site-banner{background:linear-gradient(135deg,var(--steel) 0%,#1a2a38 100%);padding:.65rem 1.5rem;display:flex;align-items:center;gap:1rem;border-bottom:2px solid var(--rust);flex-wrap:wrap}
+.bn-lbl{font-size:.67rem;color:#aaa;text-transform:uppercase;letter-spacing:.8px}
+.bn-val{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:1.5px;color:var(--paper)}
+.bn-sep{width:1px;height:28px;background:rgba(255,255,255,.15)}
+.bn-actions{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ── LAYOUT ── */
+.app-body{display:grid;grid-template-columns:310px 1fr;min-height:calc(100vh - 108px)}
+.entry-panel{background:var(--white);border-right:1px solid var(--mist);padding:1.2rem;overflow-y:auto;max-height:calc(100vh - 108px);position:sticky;top:108px}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:1.5px;color:var(--steel);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid var(--mist);display:flex;align-items:center;gap:.5rem}
+.dot{width:7px;height:7px;background:var(--rust);border-radius:50%;display:inline-block;flex-shrink:0}
+.form-row{margin-bottom:.8rem}
+.form-row label{display:block;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;margin-bottom:.25rem}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:.48rem .68rem;border:1.5px solid var(--mist);border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.84rem;background:var(--paper);color:var(--ink);transition:border .15s;outline:none}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--rust);background:#fff}
+.form-row textarea{resize:vertical;min-height:52px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.wg{background:var(--paper);border:1px dashed var(--mist);border-radius:6px;padding:.65rem;margin-bottom:.8rem}
+.wg-t{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--rust);margin-bottom:.45rem}
+.add-btn{width:100%;padding:.62rem;font-size:.84rem;border-radius:5px;margin-top:.3rem}
+
+/* ── DATA PANEL ── */
+.data-panel{padding:1.2rem;overflow-y:auto}
+
+/* ── DATE RANGE BAR ── */
+.dr-bar{background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.8rem 1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.dr-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;white-space:nowrap}
+.dr-input{font-family:'DM Mono',monospace;font-size:.8rem;padding:.4rem .65rem;border:1.5px solid var(--mist);border-radius:4px;background:var(--paper);outline:none;color:var(--ink);transition:border .15s}
+.dr-input:focus{border-color:var(--rust)}
+.dr-sep{font-size:.8rem;color:#bbb;font-weight:600}
+.dr-actions{display:flex;gap:.4rem;margin-left:auto}
+.dr-quick{font-family:'DM Sans',sans-serif;font-size:.68rem;font-weight:600;padding:.3rem .65rem;border-radius:3px;border:1.5px solid var(--mist);background:transparent;color:#888;cursor:pointer;transition:all .12s;text-transform:uppercase;letter-spacing:.4px}
+.dr-quick:hover,.dr-quick.active{border-color:var(--rust);color:var(--rust);background:var(--rust-dim)}
+
+.data-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.9rem;flex-wrap:wrap;gap:.6rem}
+.data-title{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:2px;color:var(--steel)}
+.data-sub{font-size:.74rem;color:#999;margin-top:.12rem}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:.55rem;margin-bottom:1.1rem}
+.sc{background:var(--white);border:1px solid var(--mist);border-radius:7px;padding:.7rem .85rem;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc.r::before{background:var(--rust)}.sc.s::before{background:var(--sage)}.sc.g::before{background:var(--gold)}.sc.st::before{background:var(--steel)}.sc.i::before{background:var(--ink)}
+.sc-lbl{font-size:.61rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#aaa;margin-bottom:.15rem}
+.sc-val{font-family:'Bebas Neue',sans-serif;font-size:1.85rem;line-height:1;color:var(--ink)}
+.sc-sub{font-size:.64rem;color:#bbb;margin-top:.1rem;font-family:'DM Mono',monospace}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;border-radius:7px;border:1px solid var(--mist);background:var(--white)}
+table{width:100%;border-collapse:collapse;font-size:.79rem}
+thead th{background:var(--ink);color:var(--paper);padding:.52rem .75rem;text-align:left;font-family:'DM Mono',monospace;font-size:.62rem;font-weight:500;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--mist);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--paper)}
+tbody td{padding:.48rem .75rem;vertical-align:middle}
+.td-date{font-family:'DM Mono',monospace;font-size:.74rem;color:#666;white-space:nowrap}
+.td-num{font-family:'DM Mono',monospace;font-weight:600;text-align:center}
+.badge{display:inline-block;padding:.1rem .42rem;border-radius:3px;font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.br{background:var(--rust-dim);color:var(--rust);border:1px solid var(--rust)}
+.bs{background:var(--sage-dim);color:var(--sage);border:1px solid var(--sage)}
+.ba{background:#ede9fe;color:var(--admin);border:1px solid var(--admin)}
+.bg{background:#fef9c3;color:#854d0e;border:1px solid var(--gold)}
+.td-pay{font-family:'DM Mono',monospace;font-size:.74rem;color:var(--sage);font-weight:600}
+.td-adv{font-family:'DM Mono',monospace;font-size:.74rem;color:var(--gold);font-weight:600}
+.act-btn{background:none;border:none;cursor:pointer;font-size:.88rem;padding:.18rem .32rem;border-radius:3px;transition:all .15s;color:#ccc}
+.act-btn:hover{color:var(--rust);background:#fee2e2}
+.act-btn.edit:hover{color:var(--admin);background:#ede9fe}
+.locked-row td{background:#fafaf8}
+.lock-icon{font-size:.7rem;color:#ccc;margin-left:.3rem}
+
+.empty{text-align:center;padding:3rem 2rem;color:#ccc}
+.empty-icon{font-size:2.2rem;margin-bottom:.6rem;opacity:.35}
+.empty-txt{font-size:.83rem}
+
+/* ── SUMMARY CARDS ── */
+.sum-section-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1.5px;color:var(--steel);margin:1.2rem 0 .7rem;padding-bottom:.4rem;border-bottom:2px solid var(--mist)}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.85rem;margin-bottom:1.5rem}
+.cc{background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:.95rem 1.1rem;border-top:4px solid var(--rust)}
+.cc.site-card{border-top-color:var(--sage)}
+.cc-name{font-weight:700;font-size:.92rem;margin-bottom:.45rem;display:flex;align-items:center;justify-content:space-between}
+.cc-row{display:flex;justify-content:space-between;font-size:.77rem;padding:.2rem 0;border-bottom:1px solid var(--mist)}
+.cc-row:last-child{border-bottom:none}
+.cc-k{color:#aaa}.cc-v{font-family:'DM Mono',monospace;font-weight:600}
+.cc-tag{font-size:.62rem;font-weight:700;padding:.1rem .4rem;border-radius:3px;background:var(--sage-dim);color:var(--sage);border:1px solid var(--sage)}
+
+/* ── ADMIN SITE OVERVIEW ── */
+.admin-site-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.9rem}
+.asc{background:var(--white);border:1px solid var(--mist);border-radius:8px;padding:1rem 1.15rem;border-left:4px solid var(--rust)}
+.asc-name{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:1.5px;color:var(--steel);margin-bottom:.45rem}
+.asc-row{display:flex;justify-content:space-between;align-items:center;font-size:.77rem;padding:.25rem 0;border-bottom:1px solid var(--mist)}
+.asc-row:last-child{border-bottom:none}
+.asc-k{color:#aaa;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px}
+.asc-v{font-family:'DM Mono',monospace;font-weight:600}
+.sup-table{width:100%;border-collapse:collapse;font-size:.82rem;background:var(--white);border-radius:8px;overflow:hidden;border:1px solid var(--mist)}
+.sup-table th{background:var(--steel);color:var(--paper);padding:.55rem .95rem;text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;font-family:'DM Mono',monospace}
+.sup-table td{padding:.55rem .95rem;border-bottom:1px solid var(--mist)}
+.sup-table tr:last-child td{border-bottom:none}
+.sup-table tr:hover td{background:var(--paper)}
+.eb{background:none;border:1.5px solid var(--mist);border-radius:4px;padding:.18rem .55rem;font-size:.7rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:#666;transition:all .15s}
+.eb:hover{border-color:var(--rust);color:var(--rust)}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,15,15,.65);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:10px;padding:1.7rem;width:90%;max-width:500px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.3);animation:pop .25s cubic-bezier(.34,1.56,.64,1)}
+.modal-wide{max-width:680px}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:1.5px;color:var(--steel);margin-bottom:.95rem;padding-bottom:.6rem;border-bottom:2px solid var(--mist)}
+.modal-actions{display:flex;gap:.6rem;margin-top:1.2rem;justify-content:flex-end}
+.modal-note{font-size:.75rem;color:#999;margin-top:.5rem;font-style:italic}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.75rem;right:1.75rem;background:var(--ink);color:var(--paper);padding:.62rem 1.05rem;border-radius:6px;font-size:.8rem;font-weight:500;border-left:4px solid var(--sage);transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}.toast.err{border-left-color:var(--rust)}
+
+.view{display:none}.view.active{display:block}
+@media(max-width:768px){.app-body{grid-template-columns:1fr}.entry-panel{max-height:none;position:static}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Labour<span>.</span>Track</div>
+    <div class="login-sub">Multi-Site Daily Labour Register · Railway Projects</div>
+    <div class="login-error" id="login-error">Invalid username or password.</div>
+    <label class="login-label">Username</label>
+    <input class="login-input" type="text" id="li-user" placeholder="Enter your username" autocomplete="username">
+    <label class="login-label">Password</label>
+    <input class="login-input" type="password" id="li-pass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div class="login-badge">🔒 Access restricted to authorised supervisors only</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app-screen">
+  <header>
+    <div class="logo">Labour<span>.</span>Track</div>
+    <div class="hdr-r">
+      <div class="user-pill">
+        <div class="u-av" id="u-av"></div>
+        <div><div class="u-name" id="u-name"></div><div class="u-role" id="u-role"></div></div>
+      </div>
+      <button class="btn btn-ghost" onclick="doLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Admin tabs -->
+  <div class="tabs" id="admin-tabs" style="display:none">
+    <div class="tab active" onclick="adminTab('sites')" id="at-sites">🏗 All Sites</div>
+    <div class="tab" onclick="adminTab('entries')" id="at-entries">📋 All Entries</div>
+    <div class="tab" onclick="adminTab('summary')" id="at-summary">📊 Summary</div>
+    <div class="tab" onclick="adminTab('supervisors')" id="at-supervisors">👥 Supervisors</div>
+  </div>
+
+  <!-- Supervisor banner -->
+  <div class="site-banner" id="site-banner" style="display:none">
+    <div><div class="bn-lbl">Assigned Site</div><div class="bn-val" id="bn-site"></div></div>
+    <div class="bn-sep"></div>
+    <div><div class="bn-lbl">Supervisor</div><div style="font-size:.85rem;color:var(--paper);font-weight:600" id="bn-sup"></div></div>
+    <div class="bn-actions">
+      <button class="btn btn-sage" onclick="supTab('entries')">📋 Entries</button>
+      <button class="btn btn-ghost" onclick="supTab('summary')">📊 Summary</button>
+      <button class="btn btn-ghost" onclick="exportSiteCSV()">⬇ CSV</button>
+    </div>
+  </div>
+
+  <!-- ══ SUPERVISOR BODY ══ -->
+  <div class="app-body" id="sup-body" style="display:none">
+    <!-- Form -->
+    <div class="entry-panel">
+      <div class="panel-title"><span class="dot"></span> ADD DAILY ENTRY</div>
+      <div class="form-row"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="form-row"><label>Location / Sub-site</label><input type="text" id="f-loc" placeholder="e.g. YPR, RMGM, 664…"></div>
+      <div class="form-row"><label>Contractor Name</label><input type="text" id="f-cont" list="cont-list" placeholder="Contractor name"><datalist id="cont-list"></datalist></div>
+      <div class="wg">
+        <div class="wg-t">👷 Worker Count</div>
+        <div class="g3">
+          <div class="form-row" style="margin:0"><label>Mason</label><input type="number" id="f-mason" min="0" placeholder="0"></div>
+          <div class="form-row" style="margin:0"><label>Helper</label><input type="number" id="f-helper" min="0" placeholder="0"></div>
+          <div class="form-row" style="margin:0"><label>Women H.</label><input type="number" id="f-women" min="0" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="wg">
+        <div class="wg-t">⏱ Overtime</div>
+        <div class="g2">
+          <div class="form-row" style="margin:0"><label>OT Workers</label><input type="number" id="f-otw" min="0" placeholder="0"></div>
+          <div class="form-row" style="margin:0"><label>OT Hours</label><input type="number" id="f-oth" min="0" step="0.5" placeholder="0"></div>
+        </div>
+        <div class="form-row" style="margin-top:.5rem;margin-bottom:0"><label>OT Note</label><input type="text" id="f-otn" placeholder="e.g. 6PM to 9PM"></div>
+      </div>
+      <div class="wg">
+        <div class="wg-t">💰 Payment</div>
+        <div class="g2">
+          <div class="form-row" style="margin:0"><label>Amount Paid (₹)</label><input type="number" id="f-pay" min="0" placeholder="0"></div>
+          <div class="form-row" style="margin:0"><label>Advance (₹)</label><input type="number" id="f-adv" min="0" placeholder="0"></div>
+        </div>
+        <div class="form-row" style="margin-top:.5rem;margin-bottom:0"><label>Payment Note</label><input type="text" id="f-paynote" placeholder="e.g. 16*900=14400"></div>
+      </div>
+      <div class="form-row"><label>Remarks</label><textarea id="f-remarks" placeholder="Night work, half day, special notes…"></textarea></div>
+      <button class="btn btn-rust add-btn" onclick="addEntry()">＋ Add Entry</button>
+      <button class="btn btn-muted add-btn" style="margin-top:.4rem" onclick="clearForm()">Clear</button>
+      <p style="font-size:.7rem;color:#bbb;margin-top:.75rem;text-align:center;line-height:1.5">🔒 Entries are locked after submission.<br>Contact admin to edit or delete.</p>
+    </div>
+
+    <!-- Sup data panel -->
+    <div class="data-panel">
+      <!-- Entries view -->
+      <div class="view active" id="sv-entries">
+        <div class="data-header">
+          <div><div class="data-title" id="sv-title"></div><div class="data-sub" id="sv-count"></div></div>
+        </div>
+        <div class="dr-bar" id="sv-dr">
+          <span class="dr-label">From</span>
+          <input type="date" class="dr-input" id="sv-from" onchange="renderSupEntries()">
+          <span class="dr-sep">→</span>
+          <input type="date" class="dr-input" id="sv-to" onchange="renderSupEntries()">
+          <div class="dr-actions">
+            <button class="dr-quick" onclick="setDR('sv','today')">Today</button>
+            <button class="dr-quick" onclick="setDR('sv','week')">This Week</button>
+            <button class="dr-quick" onclick="setDR('sv','month')">This Month</button>
+            <button class="dr-quick" onclick="setDR('sv','all')">All</button>
+          </div>
+        </div>
+        <input type="text" id="sv-fil-cont" placeholder="🔍  Filter by contractor…" oninput="renderSupEntries()" style="width:100%;padding:.45rem .75rem;border:1.5px solid var(--mist);border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.82rem;background:var(--white);outline:none;margin-bottom:.9rem">
+        <div class="stats" id="sv-stats"></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Date</th><th>Location</th><th>Contractor</th><th>Mason</th><th>Helper</th><th>W.Help</th><th>OT</th><th>Payment ₹</th><th>Advance ₹</th><th>Remarks</th><th>🔒</th></tr></thead>
+            <tbody id="sv-tbody"></tbody>
+          </table>
+          <div class="empty" id="sv-empty" style="display:none"><div class="empty-icon">📋</div><div class="empty-txt">No entries in this date range.</div></div>
+        </div>
+      </div>
+
+      <!-- Summary view -->
+      <div class="view" id="sv-summary">
+        <div class="data-header">
+          <div><div class="data-title">SITE SUMMARY</div><div class="data-sub" id="sv-sum-sub"></div></div>
+          <button class="btn btn-muted" onclick="supTab('entries')">← Back</button>
+        </div>
+        <div class="dr-bar">
+          <span class="dr-label">From</span>
+          <input type="date" class="dr-input" id="svs-from" onchange="renderSupSummary()">
+          <span class="dr-sep">→</span>
+          <input type="date" class="dr-input" id="svs-to" onchange="renderSupSummary()">
+          <div class="dr-actions">
+            <button class="dr-quick" onclick="setDR('svs','today')">Today</button>
+            <button class="dr-quick" onclick="setDR('svs','week')">This Week</button>
+            <button class="dr-quick" onclick="setDR('svs','month')">This Month</button>
+            <button class="dr-quick" onclick="setDR('svs','all')">All</button>
+          </div>
+        </div>
+        <div id="sv-sum-stats" class="stats" style="grid-template-columns:repeat(4,1fr)"></div>
+        <div class="sum-section-title">By Contractor</div>
+        <div class="sum-grid" id="sv-sum-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN BODY ══ -->
+  <div id="admin-body" style="display:none;padding:1.4rem">
+
+    <!-- All Sites -->
+    <div class="view active" id="av-sites">
+      <div class="data-header">
+        <div><div class="data-title">ALL SITES OVERVIEW</div><div class="data-sub">Live snapshot — 13 sites</div></div>
+        <button class="btn btn-rust" onclick="exportAllCSV()">⬇ Export All CSV</button>
+      </div>
+      <div class="dr-bar">
+        <span class="dr-label">Date Range</span>
+        <input type="date" class="dr-input" id="as-from" onchange="renderAdminSites()">
+        <span class="dr-sep">→</span>
+        <input type="date" class="dr-input" id="as-to" onchange="renderAdminSites()">
+        <div class="dr-actions">
+          <button class="dr-quick" onclick="setDR('as','today')">Today</button>
+          <button class="dr-quick" onclick="setDR('as','week')">Week</button>
+          <button class="dr-quick" onclick="setDR('as','month')">Month</button>
+          <button class="dr-quick" onclick="setDR('as','all')">All</button>
+        </div>
+      </div>
+      <div class="stats" id="as-stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.2rem"></div>
+      <div class="admin-site-grid" id="as-grid"></div>
+    </div>
+
+    <!-- All Entries -->
+    <div class="view" id="av-entries">
+      <div class="data-header">
+        <div><div class="data-title">ALL ENTRIES</div><div class="data-sub" id="ae-count"></div></div>
+        <button class="btn btn-rust" onclick="exportAllCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="dr-bar">
+        <span class="dr-label">From</span>
+        <input type="date" class="dr-input" id="ae-from" onchange="renderAdminEntries()">
+        <span class="dr-sep">→</span>
+        <input type="date" class="dr-input" id="ae-to" onchange="renderAdminEntries()">
+        <div class="dr-actions">
+          <button class="dr-quick" onclick="setDR('ae','today')">Today</button>
+          <button class="dr-quick" onclick="setDR('ae','week')">Week</button>
+          <button class="dr-quick" onclick="setDR('ae','month')">Month</button>
+          <button class="dr-quick" onclick="setDR('ae','all')">All</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
+        <select id="ae-site" onchange="renderAdminEntries()" style="font-family:'DM Mono',monospace;font-size:.76rem;padding:.38rem .62rem;border:1.5px solid var(--mist);border-radius:4px;background:var(--white);outline:none"></select>
+        <input type="text" id="ae-cont" placeholder="🔍 Filter contractor…" oninput="renderAdminEntries()" style="font-family:'DM Sans',sans-serif;font-size:.76rem;padding:.38rem .62rem;border:1.5px solid var(--mist);border-radius:4px;background:var(--white);width:180px;outline:none">
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Site</th><th>Date</th><th>Location</th><th>Contractor</th><th>Mason</th><th>Helper</th><th>W.Help</th><th>OT</th><th>Payment ₹</th><th>Advance ₹</th><th>Remarks</th><th>Actions</th></tr></thead>
+          <tbody id="ae-body"></tbody>
+        </table>
+        <div class="empty" id="ae-empty" style="display:none"><div class="empty-icon">📋</div><div class="empty-txt">No entries found.</div></div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="view" id="av-summary">
+      <div class="data-header">
+        <div><div class="data-title">SUMMARY REPORT</div><div class="data-sub" id="adm-sum-sub">All sites · All time</div></div>
+        <button class="btn btn-rust" onclick="exportSummaryCSV()">⬇ Export Summary CSV</button>
+      </div>
+      <div class="dr-bar">
+        <span class="dr-label">From</span>
+        <input type="date" class="dr-input" id="adms-from" onchange="renderAdminSummary()">
+        <span class="dr-sep">→</span>
+        <input type="date" class="dr-input" id="adms-to" onchange="renderAdminSummary()">
+        <div class="dr-actions">
+          <button class="dr-quick" onclick="setDR('adms','today')">Today</button>
+          <button class="dr-quick" onclick="setDR('adms','week')">Week</button>
+          <button class="dr-quick" onclick="setDR('adms','month')">Month</button>
+          <button class="dr-quick" onclick="setDR('adms','all')">All</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap;align-items:center">
+        <select id="adms-site" onchange="renderAdminSummary()" style="font-family:'DM Mono',monospace;font-size:.76rem;padding:.38rem .62rem;border:1.5px solid var(--mist);border-radius:4px;background:var(--white);outline:none"></select>
+        <span style="font-size:.72rem;color:#aaa">Select a site or "All Sites" for combined view</span>
+      </div>
+      <div class="stats" id="adms-stats" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div id="adms-content"></div>
+    </div>
+
+    <!-- Supervisors -->
+    <div class="view" id="av-supervisors">
+      <div class="data-header">
+        <div><div class="data-title">SUPERVISORS</div><div class="data-sub">Manage accounts and site access</div></div>
+        <button class="btn btn-admin" onclick="openEditSup(null)">＋ Add Supervisor</button>
+      </div>
+      <table class="sup-table" id="sup-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-bg" id="del-modal">
+  <div class="modal">
+    <div class="modal-title">⚠ Confirm Delete</div>
+    <p style="font-size:.87rem;color:#666;line-height:1.7">Are you sure you want to delete this entry? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-muted" onclick="closeModal('del-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ENTRY MODAL (Admin only) -->
+<div class="modal-bg" id="edit-entry-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title">✏ Edit Entry <span style="font-size:.75rem;color:var(--admin);font-weight:400;font-family:'DM Sans',sans-serif">(Admin)</span></div>
+    <div class="g2">
+      <div class="form-row"><label>Date</label><input type="date" id="ee-date"></div>
+      <div class="form-row"><label>Location</label><input type="text" id="ee-loc"></div>
+    </div>
+    <div class="form-row"><label>Contractor</label><input type="text" id="ee-cont"></div>
+    <div class="wg">
+      <div class="wg-t">👷 Workers</div>
+      <div class="g3">
+        <div class="form-row" style="margin:0"><label>Mason</label><input type="number" id="ee-mason" min="0"></div>
+        <div class="form-row" style="margin:0"><label>Helper</label><input type="number" id="ee-helper" min="0"></div>
+        <div class="form-row" style="margin:0"><label>Women H.</label><input type="number" id="ee-women" min="0"></div>
+      </div>
+    </div>
+    <div class="wg">
+      <div class="wg-t">⏱ OT</div>
+      <div class="g3">
+        <div class="form-row" style="margin:0"><label>OT Workers</label><input type="number" id="ee-otw" min="0"></div>
+        <div class="form-row" style="margin:0"><label>OT Hours</label><input type="number" id="ee-oth" min="0" step="0.5"></div>
+        <div class="form-row" style="margin:0"><label>OT Note</label><input type="text" id="ee-otn"></div>
+      </div>
+    </div>
+    <div class="wg">
+      <div class="wg-t">💰 Payment</div>
+      <div class="g3">
+        <div class="form-row" style="margin:0"><label>Amount Paid (₹)</label><input type="number" id="ee-pay" min="0"></div>
+        <div class="form-row" style="margin:0"><label>Advance (₹)</label><input type="number" id="ee-adv" min="0"></div>
+        <div class="form-row" style="margin:0"><label>Payment Note</label><input type="text" id="ee-paynote"></div>
+      </div>
+    </div>
+    <div class="form-row"><label>Remarks</label><textarea id="ee-remarks"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-muted" onclick="closeModal('edit-entry-modal')">Cancel</button>
+      <button class="btn btn-admin" onclick="saveEditEntry()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SUPERVISOR MODAL -->
+<div class="modal-bg" id="edit-sup-modal">
+  <div class="modal">
+    <div class="modal-title" id="es-title">Edit Supervisor</div>
+    <div class="form-row"><label>Full Name</label><input type="text" id="es-name" placeholder="Full name"></div>
+    <div class="form-row"><label>Username</label><input type="text" id="es-user" placeholder="Login username"></div>
+    <div class="form-row"><label>Password</label><input type="password" id="es-pass" placeholder="Password"></div>
+    <div class="form-row"><label>Assigned Site</label><select id="es-site"></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-muted" onclick="closeModal('edit-sup-modal')">Cancel</button>
+      <button class="btn btn-admin" onclick="saveSup()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════════════════════
+const SITES=['Zone J','Gathi Shakti YPR','Gathi Shakti Majestic','Upgradation','Minor Bridges','Zone G','Calicut','Divyanga','Chikballapur','Yalahanka','PGT','Guntakal','Bridges SKLR'];
+
+const DEFAULT_USERS=[
+  {id:'admin',username:'admin',password:'admin@2026',name:'Admin (Manager)',role:'admin',site:null},
+  {id:'u1',username:'narasimha',password:'gtkl@123',name:'Narasimha Raju',role:'supervisor',site:'Guntakal'},
+  {id:'u2',username:'mahantesh',password:'skl@123',name:'Mahantesh',role:'supervisor',site:'Bridges SKLR'},
+  {id:'u3',username:'channa',password:'zone j@123',name:'Channa',role:'supervisor',site:'Zone J'},
+  {id:'u4',username:'channabasava',password:'yprgati@123',name:'Channa Basava Nayak',role:'supervisor',site:'Gathi Shakti YPR'},
+  {id:'u5',username:'bhargav',password:'mjgati@123',name:'Bhargav',role:'supervisor',site:'Gathi Shakti Majestic'},
+  {id:'u6',username:'bhargav_up',password:'up@123',name:'Bhargav / Shashidar',role:'supervisor',site:'Upgradation'},
+  {id:'u7',username:'salman',password:'mi@123',name:'Salman',role:'supervisor',site:'Minor Bridges'},
+  {id:'u8',username:'salman_g',password:'ng@123',name:'Salman',role:'supervisor',site:'Zone G'},
+  {id:'u9',username:'manikandan',password:'clt@123',name:'Manikandan Nair',role:'supervisor',site:'Calicut'},
+  {id:'u10',username:'raveendra',password:'dy@123',name:'Raveendra',role:'supervisor',site:'Divyanga'},
+  {id:'u11',username:'shashikumar',password:'@ckbl@123',name:'Shashikumar',role:'supervisor',site:'Chikballapur'},
+  {id:'u12',username:'nikil',password:'ylk@123',name:'Nikil',role:'supervisor',site:'Yalahanka'},
+  {id:'u13',username:'bhargav_pgt',password:'pgt@123',name:'Bhargav',role:'supervisor',site:'PGT'},
+];
+
+const SEED=[
+  {date:'2025-12-19',location:'YPR',contractor:'Hussain',mason:3,helper:4,women:0,otw:0,oth:0,otn:'',payment:5400,advance:0,paynote:'6*900',remarks:''},
+  {date:'2025-12-19',location:'YPR',contractor:'Pappu',mason:0,helper:5,women:0,otw:0,oth:0,otn:'',payment:0,advance:0,paynote:'',remarks:'total 11000'},
+  {date:'2025-12-19',location:'YPR',contractor:'Nur',mason:1,helper:1,women:0,otw:0,oth:0,otn:'',payment:0,advance:0,paynote:'',remarks:''},
+  {date:'2025-12-20',location:'YPR',contractor:'Hussain',mason:3,helper:4,women:0,otw:0,oth:0,otn:'',payment:5600,advance:0,paynote:'8*700',remarks:''},
+  {date:'2025-12-20',location:'YPR',contractor:'Pappu',mason:0,helper:5,women:0,otw:0,oth:0,otn:'',payment:0,advance:0,paynote:'',remarks:''},
+  {date:'2025-12-22',location:'YPR',contractor:'Nur',mason:1,helper:3,women:0,otw:0,oth:0,otn:'',payment:0,advance:0,paynote:'',remarks:''},
+  {date:'2025-12-24',location:'YPR',contractor:'Pappu',mason:0,helper:3,women:0,otw:0,oth:0,otn:'',payment:16500,advance:0,paynote:'helper 22*750',remarks:''},
+  {date:'2025-12-30',location:'YPR',contractor:'Nur',mason:2,helper:3,women:0,otw:0,oth:0,otn:'',payment:14400,advance:0,paynote:'16*900',remarks:''},
+  {date:'2025-12-30',location:'YPR',contractor:'Pappu',mason:0,helper:3,women:0,otw:0,oth:0,otn:'',payment:18750,advance:0,paynote:'25*750',remarks:''},
+  {date:'2025-12-31',location:'YPR',contractor:'Nur',mason:3,helper:4,women:0,otw:0,oth:0,otn:'',payment:13300,advance:0,paynote:'19*700',remarks:''},
+  {date:'2026-01-01',location:'YPR',contractor:'Nur',mason:3,helper:3,women:0,otw:0,oth:0,otn:'',payment:27700,advance:0,paynote:'total',remarks:''},
+  {date:'2026-01-01',location:'YPR',contractor:'Pappu',mason:0,helper:3,women:0,otw:0,oth:0,otn:'',payment:19112,advance:0,paynote:'total',remarks:''},
+  {date:'2026-01-06',location:'YPR',contractor:'Nur',mason:2,helper:3,women:0,otw:0,oth:0,otn:'',payment:14000,advance:0,paynote:'20*700',remarks:''},
+  {date:'2026-01-12',location:'YPR',contractor:'Nur',mason:2,helper:3,women:0,otw:0,oth:0,otn:'',payment:10800,advance:0,paynote:'12*900',remarks:''},
+  {date:'2026-01-12',location:'YPR',contractor:'Pappu',mason:0,helper:6,women:0,otw:0,oth:0,otn:'',payment:28500,advance:0,paynote:'38*750',remarks:''},
+  {date:'2026-01-19',location:'YPR',contractor:'Nur',mason:2,helper:3,women:0,otw:0,oth:0,otn:'',payment:12600,advance:0,paynote:'14*900',remarks:''},
+  {date:'2026-01-19',location:'YPR',contractor:'Pappu',mason:0,helper:6,women:0,otw:0,oth:0,otn:'',payment:19500,advance:0,paynote:'26*750',remarks:''},
+  {date:'2026-01-25',location:'YPR',contractor:'Rohith',mason:0,helper:2,women:0,otw:0,oth:0,otn:'6pm-9pm',payment:1779,advance:3,paynote:'2*750 ot 279',remarks:''},
+  {date:'2026-01-27',location:'YPR',contractor:'Rohith',mason:0,helper:5,women:0,otw:0,oth:0,otn:'',payment:12600,advance:0,paynote:'18*700',remarks:''},
+  {date:'2026-02-03',location:'YPR',contractor:'Nur',mason:0,helper:2,women:0,otw:0,oth:0,otn:'',payment:8400,advance:0,paynote:'12*700',remarks:''},
+  {date:'2026-02-03',location:'YPR',contractor:'Rohith',mason:0,helper:6,women:0,otw:0,oth:0,otn:'',payment:34500,advance:0,paynote:'46*750',remarks:''},
+];
+
+// ══ STATE ══
+let CU=null,pendingId=null,pendingSite=null,editingSupId=null,editingEntryId=null,editingEntrySite=null;
+
+function loadUsers(){const r=localStorage.getItem('lt_users');return r?JSON.parse(r):[...DEFAULT_USERS]}
+function saveUsers(u){localStorage.setItem('lt_users',JSON.stringify(u))}
+let USERS=loadUsers();
+
+function loadData(){
+  const r=localStorage.getItem('lt_data2');
+  if(r)return JSON.parse(r);
+  const d={};SITES.forEach(s=>d[s]=[]);
+  SEED.forEach((e,i)=>d['Zone J'].push({...e,id:'s'+i}));
+  saveData(d);return d;
+}
+function saveData(d){localStorage.setItem('lt_data2',JSON.stringify(d))}
+let DATA=loadData();
+
+// ══ DATE HELPERS ══
+function today(){return new Date().toISOString().split('T')[0]}
+function addDays(d,n){const dt=new Date(d);dt.setDate(dt.getDate()+n);return dt.toISOString().split('T')[0]}
+function startOfWeek(){const d=new Date();d.setDate(d.getDate()-d.getDay()+1);return d.toISOString().split('T')[0]}
+function startOfMonth(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`}
+
+function setDR(prefix,range){
+  const f=document.getElementById(prefix+'-from');
+  const t=document.getElementById(prefix+'-to');
+  const td=today();
+  if(range==='today'){f.value=td;t.value=td}
+  else if(range==='week'){f.value=startOfWeek();t.value=td}
+  else if(range==='month'){f.value=startOfMonth();t.value=td}
+  else{f.value='';t.value=''}
+  // trigger correct render
+  if(prefix==='sv')renderSupEntries();
+  else if(prefix==='svs')renderSupSummary();
+  else if(prefix==='as')renderAdminSites();
+  else if(prefix==='ae')renderAdminEntries();
+  else if(prefix==='adms')renderAdminSummary();
+}
+
+function inRange(date,fromEl,toEl){
+  const from=document.getElementById(fromEl).value;
+  const to=document.getElementById(toEl).value;
+  if(!from&&!to)return true;
+  if(from&&date<from)return false;
+  if(to&&date>to)return false;
+  return true;
+}
+
+function fmtDate(d){if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${y.slice(2)}`}
+function inr(n){return n?'₹'+n.toLocaleString('en-IN'):'—'}
+function ot(e){return(e.otw||e.oth)?`${e.otw||''}${e.otw&&e.oth?'×':''}${e.oth||''}h`:''}
+
+// ══ LOGIN ══
+function doLogin(){
+  const u=document.getElementById('li-user').value.trim().toLowerCase();
+  const p=document.getElementById('li-pass').value;
+  USERS=loadUsers();
+  const user=USERS.find(x=>x.username.toLowerCase()===u&&x.password===p);
+  if(!user){
+    const el=document.getElementById('login-error');el.classList.add('show');
+    document.getElementById('li-pass').value='';
+    setTimeout(()=>el.classList.remove('show'),3000);return;
+  }
+  CU=user;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  initUI();
+}
+function doLogout(){
+  CU=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('li-user').value='';document.getElementById('li-pass').value='';
+}
+
+function initUI(){
+  document.getElementById('u-name').textContent=CU.name;
+  document.getElementById('u-role').textContent=CU.role==='admin'?'Administrator ★':CU.site;
+  const av=document.getElementById('u-av');
+  av.textContent=CU.name[0].toUpperCase();
+  av.style.background=CU.role==='admin'?'var(--admin)':'var(--rust)';
+
+  if(CU.role==='admin'){
+    document.getElementById('admin-tabs').style.display='flex';
+    document.getElementById('admin-body').style.display='block';
+    document.getElementById('sup-body').style.display='none';
+    document.getElementById('site-banner').style.display='none';
+    // populate selects
+    const siteOpts='<option value="">All Sites</option>'+SITES.map(s=>`<option value="${s}">${s}</option>`).join('');
+    document.getElementById('ae-site').innerHTML=siteOpts;
+    document.getElementById('adms-site').innerHTML=siteOpts;
+    setDR('as','all');setDR('ae','all');setDR('adms','all');
+    renderAdminSites();renderAdminEntries();renderAdminSummary();renderSupTable();
+  } else {
+    document.getElementById('admin-tabs').style.display='none';
+    document.getElementById('admin-body').style.display='none';
+    document.getElementById('sup-body').style.display='grid';
+    document.getElementById('site-banner').style.display='flex';
+    document.getElementById('bn-site').textContent=CU.site;
+    document.getElementById('bn-sup').textContent=CU.name;
+    document.getElementById('sv-title').textContent=CU.site.toUpperCase();
+    setToday();updateContList();
+    setDR('sv','all');setDR('svs','all');
+    supTab('entries');
+  }
+}
+
+// ══ SUPERVISOR FUNCTIONS ══
+function setToday(){document.getElementById('f-date').value=today()}
+function clearForm(){
+  ['f-loc','f-cont','f-mason','f-helper','f-women','f-otw','f-oth','f-otn','f-pay','f-adv','f-paynote','f-remarks']
+    .forEach(id=>document.getElementById(id).value='');
+  setToday();
+}
+
+function addEntry(){
+  const site=CU.site;
+  const date=document.getElementById('f-date').value;
+  const cont=document.getElementById('f-cont').value.trim();
+  if(!date){toast('⚠ Please select a date',true);return}
+  if(!cont){toast('⚠ Please enter contractor name',true);return}
+  const e={
+    id:Date.now().toString(),date,
+    location:document.getElementById('f-loc').value.trim().toUpperCase()||'—',
+    contractor:cont,
+    mason:+document.getElementById('f-mason').value||0,
+    helper:+document.getElementById('f-helper').value||0,
+    women:+document.getElementById('f-women').value||0,
+    otw:+document.getElementById('f-otw').value||0,
+    oth:+document.getElementById('f-oth').value||0,
+    otn:document.getElementById('f-otn').value.trim(),
+    payment:+document.getElementById('f-pay').value||0,
+    advance:+document.getElementById('f-adv').value||0,
+    paynote:document.getElementById('f-paynote').value.trim(),
+    remarks:document.getElementById('f-remarks').value.trim(),
+    addedBy:CU.username,addedAt:new Date().toISOString()
+  };
+  DATA[site].push(e);saveData(DATA);
+  renderSupEntries();updateContList();clearForm();
+  toast(`✓ Entry added — ${cont} · ${fmtDate(date)}`);
+}
+
+function supTab(v){
+  document.querySelectorAll('#sup-body .view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('sv-'+v).classList.add('active');
+  if(v==='entries')renderSupEntries();
+  if(v==='summary')renderSupSummary();
+}
+
+function getSupFiltered(){
+  const from='sv-from',to='sv-to';
+  const contFil=document.getElementById('sv-fil-cont').value.trim().toLowerCase();
+  return (DATA[CU.site]||[])
+    .filter(e=>inRange(e.date,from,to))
+    .filter(e=>!contFil||e.contractor.toLowerCase().includes(contFil))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function renderSupEntries(){
+  const es=getSupFiltered();
+  const tb=document.getElementById('sv-tbody'),emp=document.getElementById('sv-empty');
+  document.getElementById('sv-count').textContent=`${es.length} entr${es.length===1?'y':'ies'}`;
+  if(!es.length){tb.innerHTML='';emp.style.display='block';renderSupStats([]);return}
+  emp.style.display='none';
+  tb.innerHTML=es.map(e=>{
+    const rem=[e.remarks,e.otn,e.paynote].filter(Boolean).join(' · ')||'—';
+    const otTxt=ot(e);
+    return`<tr>
+      <td class="td-date">${fmtDate(e.date)}</td>
+      <td><span class="badge bs">${e.location}</span></td>
+      <td style="font-weight:600;white-space:nowrap">${e.contractor}</td>
+      <td class="td-num">${e.mason||'—'}</td>
+      <td class="td-num">${e.helper||'—'}</td>
+      <td class="td-num">${e.women||'—'}</td>
+      <td>${otTxt?`<span class="badge br">${otTxt}</span>`:'<span style="color:#ccc">—</span>'}</td>
+      <td class="td-pay">${inr(e.payment)}</td>
+      <td class="td-adv">${inr(e.advance)}</td>
+      <td style="font-size:.71rem;color:#999;max-width:150px">${rem}</td>
+      <td><span title="Locked — contact admin to edit" style="color:#ccc;font-size:.85rem;cursor:default">🔒</span></td>
+    </tr>`;
+  }).join('');
+  renderSupStats(es);
+}
+
+function renderSupStats(es){
+  const m=es.reduce((s,e)=>s+e.mason,0),h=es.reduce((s,e)=>s+e.helper,0),
+        w=es.reduce((s,e)=>s+e.women,0),p=es.reduce((s,e)=>s+e.payment,0),a=es.reduce((s,e)=>s+e.advance,0);
+  document.getElementById('sv-stats').innerHTML=`
+    <div class="sc r"><div class="sc-lbl">Mason Days</div><div class="sc-val">${m}</div><div class="sc-sub">${es.length} entries</div></div>
+    <div class="sc s"><div class="sc-lbl">Helper Days</div><div class="sc-val">${h}</div><div class="sc-sub">women: ${w}</div></div>
+    <div class="sc g"><div class="sc-lbl">Total Workers</div><div class="sc-val">${m+h+w}</div><div class="sc-sub">all types</div></div>
+    <div class="sc st"><div class="sc-lbl">Payments</div><div class="sc-val" style="font-size:1.3rem">₹${p.toLocaleString('en-IN')}</div><div class="sc-sub">paid out</div></div>
+    <div class="sc i"><div class="sc-lbl">Advances</div><div class="sc-val" style="font-size:1.3rem">₹${a.toLocaleString('en-IN')}</div><div class="sc-sub">given</div></div>`;
+}
+
+function renderSupSummary(){
+  const from='svs-from',to='svs-to';
+  document.getElementById('sv-sum-sub').textContent=CU.site;
+  const es=(DATA[CU.site]||[]).filter(e=>inRange(e.date,from,to));
+  const m=es.reduce((s,e)=>s+e.mason,0),h=es.reduce((s,e)=>s+e.helper,0),
+        w=es.reduce((s,e)=>s+e.women,0),p=es.reduce((s,e)=>s+e.payment,0);
+  document.getElementById('sv-sum-stats').innerHTML=`
+    <div class="sc r"><div class="sc-lbl">Total Entries</div><div class="sc-val">${es.length}</div><div class="sc-sub">in range</div></div>
+    <div class="sc s"><div class="sc-lbl">Mason Days</div><div class="sc-val">${m}</div><div class="sc-sub">Helper: ${h} · Women: ${w}</div></div>
+    <div class="sc g"><div class="sc-lbl">Total Workers</div><div class="sc-val">${m+h+w}</div><div class="sc-sub">all types</div></div>
+    <div class="sc st"><div class="sc-lbl">Total Paid</div><div class="sc-val" style="font-size:1.3rem">₹${p.toLocaleString('en-IN')}</div><div class="sc-sub">in range</div></div>`;
+  const byC={};
+  es.forEach(e=>{
+    if(!byC[e.contractor])byC[e.contractor]={mason:0,helper:0,women:0,payment:0,advance:0,days:0,otw:0};
+    const c=byC[e.contractor];c.mason+=e.mason;c.helper+=e.helper;c.women+=e.women;c.payment+=e.payment;c.advance+=e.advance;c.days++;c.otw+=e.otw;
+  });
+  const g=document.getElementById('sv-sum-grid');
+  if(!Object.keys(byC).length){g.innerHTML='<div style="color:#bbb;padding:1.5rem">No entries in this date range.</div>';return}
+  g.innerHTML=Object.entries(byC).map(([n,c])=>`
+    <div class="cc">
+      <div class="cc-name"><span>👷 ${n}</span><span class="cc-tag">${c.days} days</span></div>
+      <div class="cc-row"><span class="cc-k">Mason Days</span><span class="cc-v">${c.mason}</span></div>
+      <div class="cc-row"><span class="cc-k">Helper Days</span><span class="cc-v">${c.helper}</span></div>
+      <div class="cc-row"><span class="cc-k">Women Helper</span><span class="cc-v">${c.women}</span></div>
+      <div class="cc-row"><span class="cc-k">OT Workers</span><span class="cc-v">${c.otw}</span></div>
+      <div class="cc-row"><span class="cc-k">Total Paid</span><span class="cc-v" style="color:var(--sage)">₹${c.payment.toLocaleString('en-IN')}</span></div>
+      <div class="cc-row"><span class="cc-k">Total Advance</span><span class="cc-v" style="color:var(--gold)">₹${c.advance.toLocaleString('en-IN')}</span></div>
+    </div>`).join('');
+}
+
+function updateContList(){
+  const all=new Set();
+  Object.values(DATA).forEach(es=>es.forEach(e=>{if(e.contractor)all.add(e.contractor)}));
+  document.getElementById('cont-list').innerHTML=[...all].sort().map(c=>`<option value="${c}">`).join('');
+}
+
+function exportSiteCSV(){
+  const es=DATA[CU.site]||[];
+  if(!es.length){toast('⚠ No data',true);return}
+  dlCSV(toCSV(['Date','Location','Contractor','Mason','Helper','Women Helper','OT Workers','OT Hours','OT Note','Payment (₹)','Advance (₹)','Payment Note','Remarks'],
+    es.map(e=>[e.date,e.location,e.contractor,e.mason,e.helper,e.women,e.otw,e.oth,e.otn,e.payment,e.advance,e.paynote,e.remarks])),
+    `${CU.site.replace(/\s+/g,'_')}_${today()}.csv`);
+  toast(`✓ Exported ${es.length} entries`);
+}
+
+// ══ ADMIN FUNCTIONS ══
+function adminTab(t){
+  ['sites','entries','summary','supervisors'].forEach(id=>{
+    document.getElementById('at-'+id).classList.toggle('active',id===t);
+    document.getElementById('av-'+id).classList.toggle('active',id===t);
+  });
+  if(t==='sites')renderAdminSites();
+  if(t==='entries')renderAdminEntries();
+  if(t==='summary')renderAdminSummary();
+  if(t==='supervisors')renderSupTable();
+}
+
+function getSiteEntries(site){
+  const f='as-from',t='as-to';
+  return(DATA[site]||[]).filter(e=>inRange(e.date,f,t));
+}
+
+function renderAdminSites(){
+  let te=0,tm=0,th=0,tp=0;
+  SITES.forEach(s=>{const es=getSiteEntries(s);te+=es.length;es.forEach(e=>{tm+=e.mason;th+=e.helper;tp+=e.payment})});
+  document.getElementById('as-stats').innerHTML=`
+    <div class="sc r"><div class="sc-lbl">Sites</div><div class="sc-val">${SITES.length}</div><div class="sc-sub">active</div></div>
+    <div class="sc s"><div class="sc-lbl">Total Entries</div><div class="sc-val">${te}</div><div class="sc-sub">in range</div></div>
+    <div class="sc g"><div class="sc-lbl">Mason + Helper</div><div class="sc-val">${tm+th}</div><div class="sc-sub">days</div></div>
+    <div class="sc st"><div class="sc-lbl">Total Payments</div><div class="sc-val" style="font-size:1.15rem">₹${tp.toLocaleString('en-IN')}</div><div class="sc-sub">all sites</div></div>`;
+  document.getElementById('as-grid').innerHTML=SITES.map(s=>{
+    const es=getSiteEntries(s);
+    const sup=USERS.find(u=>u.site===s&&u.role==='supervisor');
+    const m=es.reduce((a,e)=>a+e.mason,0),h=es.reduce((a,e)=>a+e.helper,0),p=es.reduce((a,e)=>a+e.payment,0),a=es.reduce((x,e)=>x+e.advance,0);
+    return`<div class="asc">
+      <div class="asc-name">${s}</div>
+      <div class="asc-row"><span class="asc-k">Supervisor</span><span class="asc-v">${sup?sup.name:'—'}</span></div>
+      <div class="asc-row"><span class="asc-k">Entries (range)</span><span class="asc-v">${es.length}</span></div>
+      <div class="asc-row"><span class="asc-k">Mason Days</span><span class="asc-v">${m}</span></div>
+      <div class="asc-row"><span class="asc-k">Helper Days</span><span class="asc-v">${h}</span></div>
+      <div class="asc-row"><span class="asc-k">Payments</span><span class="asc-v" style="color:var(--sage)">₹${p.toLocaleString('en-IN')}</span></div>
+      <div class="asc-row"><span class="asc-k">Advances</span><span class="asc-v" style="color:var(--gold)">₹${a.toLocaleString('en-IN')}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminEntries(){
+  const sf=document.getElementById('ae-site').value;
+  const cf=document.getElementById('ae-cont').value.trim().toLowerCase();
+  let all=[];
+  SITES.forEach(s=>{
+    if(sf&&s!==sf)return;
+    (DATA[s]||[]).filter(e=>inRange(e.date,'ae-from','ae-to')).forEach(e=>all.push({...e,_s:s}));
+  });
+  if(cf)all=all.filter(e=>e.contractor.toLowerCase().includes(cf));
+  all.sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('ae-count').textContent=`${all.length} entries`;
+  const tb=document.getElementById('ae-body'),emp=document.getElementById('ae-empty');
+  if(!all.length){tb.innerHTML='';emp.style.display='block';return}
+  emp.style.display='none';
+  tb.innerHTML=all.map(e=>{
+    const otTxt=ot(e);
+    const rem=[e.remarks,e.otn,e.paynote].filter(Boolean).join(' · ')||'—';
+    return`<tr>
+      <td><span class="badge ba" style="font-size:.6rem;white-space:nowrap">${e._s}</span></td>
+      <td class="td-date">${fmtDate(e.date)}</td>
+      <td><span class="badge bs">${e.location}</span></td>
+      <td style="font-weight:600;white-space:nowrap">${e.contractor}</td>
+      <td class="td-num">${e.mason||'—'}</td><td class="td-num">${e.helper||'—'}</td><td class="td-num">${e.women||'—'}</td>
+      <td>${otTxt?`<span class="badge br">${otTxt}</span>`:'<span style="color:#ccc">—</span>'}</td>
+      <td class="td-pay">${inr(e.payment)}</td>
+      <td class="td-adv">${inr(e.advance)}</td>
+      <td style="font-size:.71rem;color:#999;max-width:130px">${rem}</td>
+      <td style="display:flex;gap:.3rem;align-items:center">
+        <button class="act-btn edit" title="Edit" onclick="openEditEntry('${e.id}','${e._s}')">✏</button>
+        <button class="act-btn" title="Delete" onclick="askDelete('${e.id}','${e._s}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAdminSummary(){
+  const sf=document.getElementById('adms-site').value;
+  const sites=sf?[sf]:SITES;
+  let all=[];
+  sites.forEach(s=>(DATA[s]||[]).filter(e=>inRange(e.date,'adms-from','adms-to')).forEach(e=>all.push({...e,_s:s})));
+  const label=sf||'All Sites';
+  document.getElementById('adm-sum-sub').textContent=`${label} · ${all.length} entries in range`;
+  const m=all.reduce((s,e)=>s+e.mason,0),h=all.reduce((s,e)=>s+e.helper,0),
+        w=all.reduce((s,e)=>s+e.women,0),p=all.reduce((s,e)=>s+e.payment,0),a=all.reduce((s,e)=>s+e.advance,0);
+  document.getElementById('adms-stats').innerHTML=`
+    <div class="sc r"><div class="sc-lbl">Total Entries</div><div class="sc-val">${all.length}</div><div class="sc-sub">in range</div></div>
+    <div class="sc s"><div class="sc-lbl">Mason Days</div><div class="sc-val">${m}</div><div class="sc-sub">Helper: ${h} · Women: ${w}</div></div>
+    <div class="sc g"><div class="sc-lbl">Total Workers</div><div class="sc-val">${m+h+w}</div><div class="sc-sub">all types</div></div>
+    <div class="sc st"><div class="sc-lbl">Total Paid</div><div class="sc-val" style="font-size:1.15rem">₹${p.toLocaleString('en-IN')}</div><div class="sc-sub">Advance: ₹${a.toLocaleString('en-IN')}</div></div>`;
+
+  const content=document.getElementById('adms-content');
+  let html='';
+
+  if(!sf){
+    // All sites — show per-site cards
+    html+='<div class="sum-section-title">By Site</div><div class="sum-grid">';
+    sites.forEach(s=>{
+      const es=all.filter(e=>e._s===s);
+      if(!es.length)return;
+      const sm=es.reduce((x,e)=>x+e.mason,0),sh=es.reduce((x,e)=>x+e.helper,0),
+            sw=es.reduce((x,e)=>x+e.women,0),sp=es.reduce((x,e)=>x+e.payment,0),sa=es.reduce((x,e)=>x+e.advance,0);
+      const sup=USERS.find(u=>u.site===s&&u.role==='supervisor');
+      html+=`<div class="cc site-card">
+        <div class="cc-name"><span>🏗 ${s}</span><span class="cc-tag">${es.length} entries</span></div>
+        <div class="cc-row"><span class="cc-k">Supervisor</span><span class="cc-v">${sup?sup.name:'—'}</span></div>
+        <div class="cc-row"><span class="cc-k">Mason Days</span><span class="cc-v">${sm}</span></div>
+        <div class="cc-row"><span class="cc-k">Helper Days</span><span class="cc-v">${sh} + ${sw}w</span></div>
+        <div class="cc-row"><span class="cc-k">Total Paid</span><span class="cc-v" style="color:var(--sage)">₹${sp.toLocaleString('en-IN')}</span></div>
+        <div class="cc-row"><span class="cc-k">Total Advance</span><span class="cc-v" style="color:var(--gold)">₹${sa.toLocaleString('en-IN')}</span></div>
+      </div>`;
+    });
+    html+='</div>';
+  }
+
+  // By contractor
+  const byC={};
+  all.forEach(e=>{
+    const key=`${e.contractor}||${e._s}`;
+    if(!byC[key])byC[key]={name:e.contractor,site:e._s,mason:0,helper:0,women:0,payment:0,advance:0,days:0,otw:0};
+    const c=byC[key];c.mason+=e.mason;c.helper+=e.helper;c.women+=e.women;c.payment+=e.payment;c.advance+=e.advance;c.days++;c.otw+=e.otw;
+  });
+  html+=`<div class="sum-section-title">By Contractor${sf?'':' (All Sites)'}</div><div class="sum-grid">`;
+  if(!Object.keys(byC).length){html+='<div style="color:#bbb;padding:1.5rem">No entries in this date range.</div>';}
+  else{
+    Object.values(byC).forEach(c=>{
+      html+=`<div class="cc">
+        <div class="cc-name"><span>👷 ${c.name}</span><span class="cc-tag">${c.days} days</span></div>
+        ${sf?'':`<div class="cc-row"><span class="cc-k">Site</span><span class="cc-v" style="font-size:.75rem">${c.site}</span></div>`}
+        <div class="cc-row"><span class="cc-k">Mason Days</span><span class="cc-v">${c.mason}</span></div>
+        <div class="cc-row"><span class="cc-k">Helper Days</span><span class="cc-v">${c.helper}</span></div>
+        <div class="cc-row"><span class="cc-k">Women Helper</span><span class="cc-v">${c.women}</span></div>
+        <div class="cc-row"><span class="cc-k">OT Workers</span><span class="cc-v">${c.otw}</span></div>
+        <div class="cc-row"><span class="cc-k">Total Paid</span><span class="cc-v" style="color:var(--sage)">₹${c.payment.toLocaleString('en-IN')}</span></div>
+        <div class="cc-row"><span class="cc-k">Total Advance</span><span class="cc-v" style="color:var(--gold)">₹${c.advance.toLocaleString('en-IN')}</span></div>
+      </div>`;
+    });
+  }
+  html+='</div>';
+  content.innerHTML=html;
+}
+
+// ══ ADMIN EDIT ENTRY ══
+function openEditEntry(id,site){
+  editingEntryId=id;editingEntrySite=site;
+  const e=(DATA[site]||[]).find(x=>x.id===id);
+  if(!e)return;
+  document.getElementById('ee-date').value=e.date||'';
+  document.getElementById('ee-loc').value=e.location||'';
+  document.getElementById('ee-cont').value=e.contractor||'';
+  document.getElementById('ee-mason').value=e.mason||0;
+  document.getElementById('ee-helper').value=e.helper||0;
+  document.getElementById('ee-women').value=e.women||0;
+  document.getElementById('ee-otw').value=e.otw||0;
+  document.getElementById('ee-oth').value=e.oth||0;
+  document.getElementById('ee-otn').value=e.otn||'';
+  document.getElementById('ee-pay').value=e.payment||0;
+  document.getElementById('ee-adv').value=e.advance||0;
+  document.getElementById('ee-paynote').value=e.paynote||'';
+  document.getElementById('ee-remarks').value=e.remarks||'';
+  document.getElementById('edit-entry-modal').classList.add('open');
+}
+
+function saveEditEntry(){
+  const idx=(DATA[editingEntrySite]||[]).findIndex(x=>x.id===editingEntryId);
+  if(idx<0)return;
+  const old=DATA[editingEntrySite][idx];
+  DATA[editingEntrySite][idx]={
+    ...old,
+    date:document.getElementById('ee-date').value,
+    location:document.getElementById('ee-loc').value.trim().toUpperCase()||'—',
+    contractor:document.getElementById('ee-cont').value.trim(),
+    mason:+document.getElementById('ee-mason').value||0,
+    helper:+document.getElementById('ee-helper').value||0,
+    women:+document.getElementById('ee-women').value||0,
+    otw:+document.getElementById('ee-otw').value||0,
+    oth:+document.getElementById('ee-oth').value||0,
+    otn:document.getElementById('ee-otn').value.trim(),
+    payment:+document.getElementById('ee-pay').value||0,
+    advance:+document.getElementById('ee-adv').value||0,
+    paynote:document.getElementById('ee-paynote').value.trim(),
+    remarks:document.getElementById('ee-remarks').value.trim(),
+    editedBy:'admin',editedAt:new Date().toISOString()
+  };
+  saveData(DATA);
+  renderAdminEntries();renderAdminSummary();renderAdminSites();
+  closeModal('edit-entry-modal');
+  toast('✓ Entry updated');
+}
+
+// ══ SUPERVISORS ══
+function renderSupTable(){
+  const sups=USERS.filter(u=>u.role==='supervisor');
+  document.getElementById('sup-table').innerHTML=`
+    <thead><tr><th>#</th><th>Name</th><th>Username</th><th>Assigned Site</th><th>Actions</th></tr></thead>
+    <tbody>${sups.map((u,i)=>`<tr>
+      <td style="color:#bbb;font-family:'DM Mono',monospace;font-size:.75rem">${i+1}</td>
+      <td style="font-weight:600">${u.name}</td>
+      <td><code style="background:var(--paper);padding:.1rem .4rem;border-radius:3px;font-size:.76rem;font-family:'DM Mono',monospace">${u.username}</code></td>
+      <td><span class="badge bs">${u.site}</span></td>
+      <td style="display:flex;gap:.4rem">
+        <button class="eb" onclick="openEditSup('${u.id}')">✏ Edit</button>
+        <button class="eb" style="color:var(--danger);border-color:#fca5a5" onclick="askDelete('${u.id}','__user__')">✕</button>
+      </td>
+    </tr>`).join('')}</tbody>`;
+}
+
+function openEditSup(id){
+  editingSupId=id;
+  const sel=document.getElementById('es-site');
+  sel.innerHTML=SITES.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if(id){
+    const u=USERS.find(x=>x.id===id);
+    document.getElementById('es-title').textContent='Edit Supervisor';
+    document.getElementById('es-name').value=u.name;
+    document.getElementById('es-user').value=u.username;
+    document.getElementById('es-pass').value=u.password;
+    sel.value=u.site;
+  } else {
+    document.getElementById('es-title').textContent='Add Supervisor';
+    ['es-name','es-user','es-pass'].forEach(id=>document.getElementById(id).value='');
+  }
+  document.getElementById('edit-sup-modal').classList.add('open');
+}
+
+function saveSup(){
+  const name=document.getElementById('es-name').value.trim();
+  const user=document.getElementById('es-user').value.trim().toLowerCase();
+  const pass=document.getElementById('es-pass').value;
+  const site=document.getElementById('es-site').value;
+  if(!name||!user||!pass){toast('⚠ Fill all fields',true);return}
+  if(editingSupId){const u=USERS.find(x=>x.id===editingSupId);u.name=name;u.username=user;u.password=pass;u.site=site;}
+  else{USERS.push({id:'u'+Date.now(),username:user,password:pass,name,role:'supervisor',site});}
+  saveUsers(USERS);renderSupTable();renderAdminSites();
+  closeModal('edit-sup-modal');
+  toast(`✓ Supervisor ${editingSupId?'updated':'added'}`);
+}
+
+// ══ DELETE ══
+function askDelete(id,site){pendingId=id;pendingSite=site;document.getElementById('del-modal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function confirmDelete(){
+  if(pendingSite==='__user__'){
+    USERS=USERS.filter(u=>u.id!==pendingId);saveUsers(USERS);renderSupTable();renderAdminSites();toast('Supervisor removed');
+  } else {
+    DATA[pendingSite]=(DATA[pendingSite]||[]).filter(e=>e.id!==pendingId);saveData(DATA);
+    renderAdminEntries();renderAdminSummary();renderAdminSites();toast('Entry deleted');
+  }
+  closeModal('del-modal');
+}
+
+// ══ EXPORT ══
+function exportAllCSV(){
+  let all=[];SITES.forEach(s=>(DATA[s]||[]).forEach(e=>all.push({...e,_s:s})));
+  if(!all.length){toast('⚠ No data',true);return}
+  dlCSV(toCSV(['Site','Date','Location','Contractor','Mason','Helper','Women Helper','OT Workers','OT Hours','OT Note','Payment (₹)','Advance (₹)','Payment Note','Remarks'],
+    all.map(e=>[e._s,e.date,e.location,e.contractor,e.mason,e.helper,e.women,e.otw,e.oth,e.otn,e.payment,e.advance,e.paynote,e.remarks])),
+    `all_sites_${today()}.csv`);
+  toast(`✓ Exported ${all.length} entries`);
+}
+
+function exportSummaryCSV(){
+  const sf=document.getElementById('adms-site').value;
+  const sites=sf?[sf]:SITES;
+  let all=[];
+  sites.forEach(s=>(DATA[s]||[]).filter(e=>inRange(e.date,'adms-from','adms-to')).forEach(e=>all.push({...e,_s:s})));
+  const byC={};
+  all.forEach(e=>{
+    const key=`${e._s}||${e.contractor}`;
+    if(!byC[key])byC[key]={site:e._s,contractor:e.contractor,mason:0,helper:0,women:0,payment:0,advance:0,days:0};
+    const c=byC[key];c.mason+=e.mason;c.helper+=e.helper;c.women+=e.women;c.payment+=e.payment;c.advance+=e.advance;c.days++;
+  });
+  dlCSV(toCSV(['Site','Contractor','Days','Mason Days','Helper Days','Women Helper','Total Paid (₹)','Total Advance (₹)'],
+    Object.values(byC).map(c=>[c.site,c.contractor,c.days,c.mason,c.helper,c.women,c.payment,c.advance])),
+    `summary_${today()}.csv`);
+  toast('✓ Summary exported');
+}
+
+// ══ UTILS ══
+function toast(msg,err=false){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast'+(err?' err':'');t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+function toCSV(h,rows){return[h.join(','),...rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','))].join('\n')}
+function dlCSV(csv,name){const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=name;a.click()}
+</script>
+</body>
+</html>
